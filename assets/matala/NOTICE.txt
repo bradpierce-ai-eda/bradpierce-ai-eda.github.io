@@ -1,0 +1,28 @@
+Matala original artwork and static homepage adaptation
+
+Source: https://downloads.wordpress.org/theme/matala.1.6.zip
+Archive SHA-256: eec4f5560b4d022e111e20e7ae2396608c2a083e6523b9608c68ac0c76d69d62
+Theme version: 1.6, as declared in style.css. Bundled readme.txt retains 1.5.9.
+Author: Nicolo Volpato
+Original Author URI: http://www.gnvpartners.com
+Contributors: Nicolo Volpato, Otto42, chellycat, matt
+License: GNU General Public License v2.0
+License URI: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
+
+The original package declares GPL v2.0 for the theme. No separate image-license
+exception was found in the package. The five graphics in this directory are
+unmodified files copied byte-for-byte from its images directory. Original
+readme and stylesheet notices are preserved alongside the complete GPL v2 text.
+No new copyright year has been invented for the original artwork.
+
+Static adaptation: 9 December 2026, prepared for Brad Pierce.
+The Matala-derived presentation in ../../matala.css is distributed under GPL v2.
+Changes: static HTML masthead and navigation, responsive scaling for small
+screens, taller banner to expose the original artwork, retained homepage
+introduction, action links and paper cards. No theme PHP or WordPress services
+are executed. The professional text and research publications are separate
+content and retain their existing rights.
+
+Source theme: https://themes.svn.wordpress.org/matala/1.6/
+Original graphic filenames: bg-wrapper.jpg, bg-site.jpg, bg-web.jpg,
+bg-menu-1col.png, bg-content-1col.png.

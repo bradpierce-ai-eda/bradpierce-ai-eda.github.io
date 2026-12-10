@@ -1,0 +1,86 @@
+/* Static adaptation of Matala 1.6 by Nicolo Volpato and contributors.
+ * Original artwork is unmodified, GPL-2.0. See assets/matala/NOTICE.txt.
+ * Adaptation: 9 December 2026. */
+html {
+  background: #fef3d7 url("assets/matala/bg-web.jpg") center top repeat;
+}
+body {
+  background: url("assets/matala/bg-wrapper.jpg") center top no-repeat,
+              url("assets/matala/bg-site.jpg") left top repeat-x;
+}
+.matala-masthead {
+  position: relative;
+  width: min(calc(100% - 2rem), 60rem);
+  max-width: none;
+  height: 29rem;
+  margin: 0 auto;
+  padding: 25px 0 0;
+}
+.matala-masthead h1 {
+  color: #fff;
+  font: normal 64px/62px Georgia, serif;
+  letter-spacing: normal;
+  text-shadow: -2px -2px 4px #000;
+}
+.matala-masthead .eyebrow {
+  margin: 5px 0 0;
+  color: #fff;
+  font: normal 32px/34px Georgia, serif;
+  letter-spacing: normal;
+  text-transform: none;
+  text-shadow: -2px -2px 4px #000;
+}
+.matala-menu {
+  position: absolute;
+  z-index: 1;
+  left: -12px;
+  bottom: -24px;
+  width: calc(100% + 24px);
+  min-height: 88px;
+  padding: 20px 30px 28px;
+  background: url("assets/matala/bg-menu-1col.png") left top / 100% 88px no-repeat;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 0 1.5rem;
+  font: bold 17px/30px Georgia, serif;
+}
+.matala-menu a { color: #a33216; }
+.matala-menu a:hover { color: #335700; }
+.matala-sheet {
+  width: min(100%, 1059px);
+  margin: -8px auto 0;
+  background: url("assets/matala/bg-content-1col.png") center top / 100% 340px no-repeat;
+  padding: 46px 0 0;
+}
+.page {
+  width: min(calc(100% - 3rem), 60rem);
+  padding: 1.5rem 1.5rem 3rem;
+  background: #fff;
+  box-shadow: 0 4rem 0 0 #fff;
+}
+.introduction { max-width: 51rem; padding: 1.5rem 1.5rem 3rem; }
+.intro { margin-top: 0; }
+footer { padding-bottom: 1rem; }
+.matala-credit { font-size: 0.9rem; }
+@media (max-width: 66rem) {
+  .page { padding-left: 1rem; padding-right: 1rem; }
+}
+@media (max-width: 44rem) {
+  body { background-size: 100% auto, auto 120px; }
+  .matala-masthead {
+    height: max(14rem, 31vw);
+    width: calc(100% - 2rem);
+    padding-top: 16px;
+  }
+  .matala-masthead h1 { font-size: clamp(36px, 7.5vw, 52px); line-height: 1.05; }
+  .matala-masthead .eyebrow { font-size: clamp(18px, 3.6vw, 26px); line-height: 1.2; }
+  .matala-menu {
+    gap: 0 1rem;
+    padding: 20px 18px 28px;
+    font-size: 16px;
+  }
+  .matala-sheet { padding-top: 40px; }
+  .page { width: calc(100% - 1.5rem); }
+  .intro { font-size: 1.08rem; }
+}

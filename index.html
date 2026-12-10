@@ -173,12 +173,21 @@
       html { scroll-behavior: auto; }
     }
   </style>
+  <link rel="stylesheet" href="matala.css">
 </head>
 <body>
+  <header class="matala-masthead">
+    <h1>Brad Pierce</h1>
+    <p class="eyebrow">Engineering · AI · Chip design</p>
+    <nav class="matala-menu" aria-label="Main navigation">
+      <a href="#about">About</a>
+      <a href="#papers-heading">Selected papers</a>
+      <a href="/resume.pdf">Resume (PDF)</a>
+    </nav>
+  </header>
+  <div class="matala-sheet">
   <main class="page">
-    <header>
-      <p class="eyebrow">Engineering · AI · Chip design</p>
-      <h1>Brad Pierce</h1>
+    <header class="introduction" id="about">
 
       <div class="intro">
         <p>I’m an EDA software developer, architect and SystemVerilog specialist. During my 24 years at Synopsys, I worked as both an engineer and an R&amp;D manager on the RTL frontend used in Design Compiler and Fusion Compiler. I have a Ph.D. in computer science from UCLA and formerly co-chaired the IEEE 1800 SystemVerilog Basic Committee.</p>
@@ -242,7 +251,9 @@
 
     <footer>
       <p>© 2026 Brad Pierce</p>
+      <p class="matala-credit">Original <a href="https://wordpress.org/themes/matala/">Matala</a> artwork and theme by Nicolo Volpato and contributors. <a href="assets/matala/NOTICE.txt">Artwork credits and GPL v2 license</a>.</p>
     </footer>
   </main>
+  </div>
 </body>
 </html>
