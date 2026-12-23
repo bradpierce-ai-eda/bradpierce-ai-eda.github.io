@@ -350,6 +350,48 @@
       </ol>
     </section>
 
+    <section aria-labelledby="buffer-example">
+      <h2 id="buffer-example">How the proof works for a one-slot buffer</h2>
+      <p>Consider a buffer that starts empty after reset and accepts at most one operation per clock. Say it accepts a push of 7, spends a clock idle, and then accepts a pop. That pop must return 7. Here’s how the six steps establish that result.</p>
+
+      <div class="table-wrap">
+        <table aria-labelledby="buffer-example">
+          <thead>
+            <tr>
+              <th scope="col">Step</th>
+              <th scope="col">What it means for the buffer</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">1. Functional specification</th>
+              <td>At the ports, an accepted push adds a value to what’s waiting. An accepted pop must return the waiting value. At most one value can be waiting, and a pop can be accepted only when a value is waiting.</td>
+            </tr>
+            <tr>
+              <th scope="row">2. Design-faithful model</th>
+              <td>Use a <code>full</code> bit and a register for the stored value. Reset clears <code>full</code>. An accepted push into an empty slot stores the value and sets <code>full</code>. An accepted pop from a full slot returns the stored value and clears <code>full</code>. An idle clock leaves both fields alone.</td>
+            </tr>
+            <tr>
+              <th scope="row">3. Lean proof</th>
+              <td>Show that <code>full</code> agrees with whether the spec has a value waiting. When it’s full, the stored value must equal the waiting value. This is true after reset, and each step preserves it. The pop in our example returns 7 because the idle clock leaves it stored.</td>
+            </tr>
+            <tr>
+              <th scope="row">4. Generated assertions</th>
+              <td>Map the model’s fields to RTL registers and its accepted operations to port handshakes. Generate checks for the reset state, which operations can be accepted, how the state changes each clock, and what value appears at the output on an accepted pop.</td>
+            </tr>
+            <tr>
+              <th scope="row">5. Model checking</th>
+              <td>Run those checks on the RTL. If an idle clock incorrectly clears <code>full</code>, for example, the state-update check can flag it on that clock.</td>
+            </tr>
+            <tr>
+              <th scope="row">6. Bridge theorem</th>
+              <td>If the RTL starts in the model’s reset state and the required checks hold on every clock, the RTL follows the model at its ports. The Lean proof then gives the buffer’s rule for all allowed histories, including our push of 7 and later pop.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
     <section aria-labelledby="human-review">
       <h2 id="human-review">What the engineer still has to judge</h2>
       <p>The method doesn’t remove human responsibility. AssertALL concentrates review on two inputs that the proof tools can’t validate against design intent.</p>
@@ -464,9 +506,42 @@
     <section aria-labelledby="results-mean">
       <h2 id="results-mean">What the results mean</h2>
 
-      <h3>Local obligations were tractable, but many remained bounded</h3>
-      <p>The bridge theorem produced 128 obligations for the reported configuration. Sixty-three were proven, 19 were true by construction, and 46 were bounded with no failure. Forty-four of those 46 reached the depth the authors judged necessary. The two shortfalls involved the deepest FIFOs.</p>
-      <p>With only the input assumptions, the generated suite had 180 correctness assertions and two performance diagnostics. Of the 180 correctness checks, 86 were proven, 92 were bounded with no failure, and two were vacuous in that configuration.</p>
+      <h3 id="proof-status">Proof status by run condition</h3>
+      <div class="table-wrap">
+        <table aria-labelledby="proof-status">
+          <thead>
+            <tr>
+              <th scope="col">What was counted</th>
+              <th scope="col">Run condition</th>
+              <th scope="col">Result</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">128 bridge theorem obligations</th>
+              <td>Only the input assumptions</td>
+              <td>63 proven, 19 true by construction, 46 bounded with no failure</td>
+            </tr>
+            <tr>
+              <th scope="row">180 generated correctness assertions</th>
+              <td>Only the input assumptions</td>
+              <td>86 proven, 92 bounded with no failure, 2 vacuous</td>
+            </tr>
+            <tr>
+              <th scope="row">182 assertions in the full generated suite</th>
+              <td>Existing formal environment</td>
+              <td>75 proven</td>
+            </tr>
+            <tr>
+              <th scope="row">482 hand-written assertions</th>
+              <td>Existing formal environment</td>
+              <td>339 proven</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>The full generated suite includes two performance diagnostics in addition to the 180 correctness assertions. The two vacuous assertions checked actions that can’t occur in this configuration.</p>
+      <p>Of the 46 bounded bridge theorem obligations, 44 reached the depth the authors judged necessary. The two shortfalls involved the deepest FIFOs.</p>
 
       <h3>The generated suite covered more of the functional state</h3>
       <p>With fewer than half as many assertions, the generated suite placed 65% of functional registers in its formal core, compared with 53% for the hand-written suite. Combining both raised the number by only one percentage point. The authors also classified every register outside the generated core.</p>
@@ -509,7 +584,7 @@
       <h2 id="limits">Limits and remaining trusted components</h2>
       <div class="limits">
         <ul>
-          <li><strong>Many checks were bounded.</strong> In the existing environment, 75 of 182 generated assertions were proven, compared with 339 of 482 hand-written assertions. The coverage comparisons use bounded cores where proofs didn’t converge.</li>
+          <li><strong>Many checks were bounded.</strong> The coverage comparisons use bounded cores where proofs didn’t converge.</li>
           <li><strong>Completeness is relative to the specification and assumptions.</strong> A proof can’t rescue a specification that omits intended behavior or an assumption set that excludes legal inputs.</li>
           <li><strong>The signal map remains trusted.</strong> A wrong connection between model state and RTL signals can break the argument.</li>
           <li><strong>The generator is validated, not proved.</strong> The authors compare its output with Lean’s evaluation on 6,000 vectors, but the generator itself is still in the trusted base.</li>
