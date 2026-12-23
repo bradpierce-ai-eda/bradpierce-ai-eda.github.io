@@ -1,0 +1,543 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="An independent summary of Yu Zeng and Todd Swanson's paper on AssertALL, a method that joins Lean theorem proving with RTL model checking.">
+  <title>AssertALL: Proving That an RTL Assertion Set Is Complete</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #172033;
+      --muted: #566176;
+      --line: #d9dfeb;
+      --paper: #ffffff;
+      --wash: #f4f7fb;
+      --accent: #2459a9;
+      --accent-dark: #173d78;
+      --warm: #f6efe2;
+      --warm-line: #ddc79e;
+      --max: 76rem;
+    }
+
+    * { box-sizing: border-box; }
+
+    html {
+      scroll-behavior: smooth;
+      background: var(--wash);
+    }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--paper);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 1.05rem;
+      line-height: 1.68;
+    }
+
+    a {
+      color: var(--accent);
+      text-underline-offset: 0.16em;
+    }
+
+    a:hover { color: var(--accent-dark); }
+
+    .site-bar {
+      border-bottom: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.96);
+    }
+
+    .site-bar-inner {
+      max-width: var(--max);
+      margin: 0 auto;
+      padding: 0.9rem 1.4rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .site-name {
+      color: var(--ink);
+      font-weight: 700;
+      text-decoration: none;
+      letter-spacing: -0.01em;
+    }
+
+    .source-link {
+      font-size: 0.94rem;
+      font-weight: 600;
+    }
+
+    header {
+      background: linear-gradient(145deg, #edf3fc 0%, #ffffff 62%, #f8f2e7 100%);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .hero {
+      max-width: var(--max);
+      margin: 0 auto;
+      padding: 4.2rem 1.4rem 3.6rem;
+    }
+
+    .eyebrow {
+      margin: 0 0 0.9rem;
+      color: var(--accent-dark);
+      font-size: 0.84rem;
+      font-weight: 800;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+    }
+
+    h1, h2, h3 {
+      line-height: 1.16;
+      letter-spacing: -0.025em;
+    }
+
+    h1 {
+      max-width: 18ch;
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(2.55rem, 7vw, 5.15rem);
+      font-weight: 700;
+    }
+
+    .dek {
+      max-width: 52rem;
+      margin: 1.5rem 0 0;
+      color: #2e3a50;
+      font-size: clamp(1.2rem, 2vw, 1.48rem);
+      line-height: 1.5;
+    }
+
+    .credit {
+      max-width: 54rem;
+      margin-top: 2rem;
+      padding: 1.15rem 1.25rem;
+      border: 1px solid var(--warm-line);
+      border-radius: 0.7rem;
+      background: rgba(246, 239, 226, 0.78);
+      font-size: 0.98rem;
+    }
+
+    .credit p { margin: 0.35rem 0; }
+
+    main {
+      max-width: var(--max);
+      margin: 0 auto;
+      padding: 3.5rem 1.4rem 5rem;
+    }
+
+    .lead {
+      max-width: 48rem;
+      margin: 0 auto 3.5rem;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.34rem;
+      line-height: 1.58;
+    }
+
+    section {
+      max-width: 62rem;
+      margin: 4rem auto 0;
+    }
+
+    h2 {
+      margin: 0 0 1.3rem;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(1.8rem, 4vw, 2.65rem);
+    }
+
+    h3 {
+      margin: 2.2rem 0 0.7rem;
+      font-size: 1.18rem;
+    }
+
+    p { margin: 0.9rem 0; }
+
+    .question {
+      margin: 2rem 0;
+      padding: 1.35rem 1.5rem;
+      border-left: 0.34rem solid var(--accent);
+      background: var(--wash);
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.3rem;
+      line-height: 1.48;
+    }
+
+    .steps {
+      margin: 1.8rem 0 0;
+      padding: 0;
+      list-style: none;
+      counter-reset: flow;
+    }
+
+    .steps li {
+      position: relative;
+      margin: 0 0 1rem;
+      padding: 1.15rem 1.2rem 1.15rem 4.2rem;
+      border: 1px solid var(--line);
+      border-radius: 0.75rem;
+      background: #fff;
+      counter-increment: flow;
+    }
+
+    .steps li::before {
+      content: counter(flow);
+      position: absolute;
+      top: 1.05rem;
+      left: 1.15rem;
+      width: 2rem;
+      height: 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      color: #fff;
+      background: var(--accent);
+      font-weight: 800;
+    }
+
+    .steps strong { display: block; margin-bottom: 0.2rem; }
+
+    .table-wrap {
+      margin: 1.7rem 0;
+      overflow-x: auto;
+      border: 1px solid var(--line);
+      border-radius: 0.75rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.96rem;
+    }
+
+    th, td {
+      padding: 0.9rem 1rem;
+      text-align: left;
+      vertical-align: top;
+      border-bottom: 1px solid var(--line);
+    }
+
+    th {
+      background: var(--wash);
+      font-size: 0.86rem;
+      letter-spacing: 0.02em;
+    }
+
+    tr:last-child td { border-bottom: 0; }
+
+    .finding-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem;
+      margin-top: 1.7rem;
+    }
+
+    .finding {
+      padding: 1.15rem 1.2rem;
+      border: 1px solid var(--line);
+      border-radius: 0.75rem;
+      background: #fff;
+    }
+
+    .finding h3 { margin: 0 0 0.45rem; }
+    .finding p { margin: 0; }
+
+    .limits {
+      padding: 1.4rem 1.5rem;
+      border: 1px solid var(--warm-line);
+      border-radius: 0.75rem;
+      background: var(--warm);
+    }
+
+    ul { padding-left: 1.35rem; }
+    li { margin: 0.48rem 0; }
+
+    .bottom-line {
+      padding: 1.6rem 1.7rem;
+      border-radius: 0.8rem;
+      color: #fff;
+      background: var(--accent-dark);
+      font-size: 1.13rem;
+    }
+
+    .bottom-line p:first-child { margin-top: 0; }
+    .bottom-line p:last-child { margin-bottom: 0; }
+
+    footer {
+      border-top: 1px solid var(--line);
+      background: var(--wash);
+    }
+
+    .footer-inner {
+      max-width: var(--max);
+      margin: 0 auto;
+      padding: 2rem 1.4rem 3rem;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .footer-inner p { max-width: 64rem; }
+
+    @media (max-width: 720px) {
+      body { font-size: 1rem; }
+      .site-bar-inner { align-items: flex-start; flex-direction: column; }
+      .hero { padding-top: 3.1rem; }
+      .finding-grid { grid-template-columns: 1fr; }
+      th, td { padding: 0.78rem; }
+    }
+
+    @media print {
+      body { font-size: 10.5pt; }
+      .site-bar { display: none; }
+      header { background: none; }
+      .hero, main { max-width: 100%; padding-left: 0; padding-right: 0; }
+      h1 { font-size: 38pt; }
+      h2 { font-size: 22pt; }
+      .dek { font-size: 14pt; }
+      a { color: inherit; }
+      section { break-inside: auto; }
+      .finding, .steps li, .limits, .bottom-line { break-inside: avoid; }
+      .bottom-line { color: var(--ink); background: none; border: 1px solid var(--ink); }
+    }
+  </style>
+</head>
+<body>
+  <nav class="site-bar" aria-label="Site navigation">
+    <div class="site-bar-inner">
+      <a class="site-name" href="https://bradpierce.ai/">Brad Pierce</a>
+      <a class="source-link" href="https://arxiv.org/abs/2612.32439v1">Original paper on arXiv</a>
+    </div>
+  </nav>
+
+  <header>
+    <div class="hero">
+      <p class="eyebrow">Independent technical summary</p>
+      <h1>AssertALL: Proving That an RTL Assertion Set Is Complete</h1>
+      <p class="dek">Yu Zeng and Todd Swanson join Lean theorem proving with commercial RTL model checking so that many local assertions add up to one block-level correctness claim.</p>
+
+      <div class="credit" role="note" aria-label="Source and attribution">
+        <p><strong>Original work:</strong> Yu Zeng and Todd Swanson, Amazon, “Compositional RTL Verification with Theorem Proving and Model Checking,” arXiv:2612.32439v1, accepted for presentation at DVCon U.S. 2027.</p>
+        <p>This page is an independent summary. The technical contribution, experiments, and results belong to Zeng and Swanson. Read the <a href="https://arxiv.org/abs/2612.32439v1">arXiv record</a> or <a href="https://arxiv.org/pdf/2612.32439v1">original PDF</a> for the authors’ exact claims and methods.</p>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <p class="lead">Formal verification can prove every assertion in a property set and still leave important behavior unchecked. AssertALL attacks that gap. Instead of asking reviewers to decide whether hundreds of assertions seem sufficient, it builds the assertions from a proved model and uses a separate theorem to show that the complete set covers the block’s specified behavior.</p>
+
+    <section aria-labelledby="problem">
+      <h2 id="problem">The problem: proving properties is not the same as proving completeness</h2>
+      <p>A model checker answers a precise question: does this property hold on this RTL under these assumptions? It can’t tell you whether the property set says everything that sign-off requires. Coverage, mutation testing, bounded-depth arguments, and bug replay can reveal holes, but they remain indirect tests of completeness.</p>
+      <p>LLMs make the mismatch larger. They can generate verification plans and SystemVerilog Assertions faster than engineers can examine them. A bigger property set isn’t automatically a better one, and fast generation can make the review problem harder.</p>
+      <div class="question">AssertALL changes the question from “Do these assertions look complete?” to “Can we prove that every required obligation has a corresponding RTL check?”</div>
+    </section>
+
+    <section aria-labelledby="core-move">
+      <h2 id="core-move">The core move: let each formal method do the work it handles best</h2>
+      <p>Theorem provers and model checkers have different strengths. Lean can reason about a whole abstract model over unbounded time, but proving a large translation of production RTL would be expensive. A commercial model checker works directly on shipping RTL, but large end-to-end properties can exceed its capacity.</p>
+      <p>AssertALL puts a proved model between them. Lean checks the relationship between the functional specification and that model. A generator turns the model into small per-clock SVAs. The model checker proves those SVAs on the RTL. A reusable bridge theorem then shows that if every generated check holds, the RTL’s observable behavior is allowed by the specification.</p>
+
+      <ol class="steps" aria-label="AssertALL flow">
+        <li><strong>Write the functional specification.</strong> The specification describes the output histories the block may produce for each legal input history. It leaves out implementation details such as clocks, FIFOs, and register timing.</li>
+        <li><strong>Write a design-faithful model.</strong> The model follows the RTL structure closely. It has state corresponding to RTL registers and actions corresponding to hardware events.</li>
+        <li><strong>Prove refinement in Lean.</strong> The proof shows that every port-level behavior of the design-faithful model is permitted by the functional specification.</li>
+        <li><strong>Generate local SVAs from the model.</strong> The generator emits reset, state-update, output, action, coverage, and helper properties. A signal map connects model fields and events to RTL signals.</li>
+        <li><strong>Prove the SVAs on the shipping RTL.</strong> The commercial model checker handles local obligations, usually a single cycle and a single state element, output, or hardware action at a time.</li>
+        <li><strong>Apply the bridge theorem.</strong> The theorem composes the local RTL results into the block-level statement that the RTL’s port behavior conforms to the functional specification.</li>
+      </ol>
+    </section>
+
+    <section aria-labelledby="human-review">
+      <h2 id="human-review">What the engineer still has to judge</h2>
+      <p>The method doesn’t remove human responsibility. AssertALL concentrates review on two inputs that the proof tools can’t validate against design intent.</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Human-reviewed input</th>
+              <th scope="col">Why proof can’t settle it</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Functional specification</strong></td>
+              <td>Lean can check that the model meets the specification, but it can’t know whether the specification expresses what the designers intended.</td>
+            </tr>
+            <tr>
+              <td><strong>Signal map</strong></td>
+              <td>The tools can use the mapping, but a person must confirm that model state and port events are tied to the correct RTL signals.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>The LLM agent wrote the specification, model, proofs, generator, safeguards, and experiment scripts. According to the paper, the engineer didn’t review the design-faithful model, proof steps, or generated SVAs. Lean checked the proofs, and the model checker checked the SVAs against the RTL.</p>
+    </section>
+
+    <section aria-labelledby="link">
+      <h2 id="link">Keeping the connection to RTL honest</h2>
+      <p>A valid theorem about the wrong model would prove little about the chip. Zeng and Swanson added checks for the places where the proof-to-RTL connection can fail.</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Safeguard</th>
+              <th scope="col">Failure it can expose</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Obligation ledger</strong></td>
+              <td>Missing checks, stale proof results, or bounded obligations that weren’t recorded as assumptions.</td>
+            </tr>
+            <tr>
+              <td><strong>Port-only stand-in</strong></td>
+              <td>Assumptions or event definitions that improperly read internal RTL signals.</td>
+            </tr>
+            <tr>
+              <td><strong>Port inventory</strong></td>
+              <td>Outputs with no check or inputs that no model action reads.</td>
+            </tr>
+            <tr>
+              <td><strong>Over-constraint check</strong></td>
+              <td>Proofs that pass only because the environment rules exclude legal traffic.</td>
+            </tr>
+            <tr>
+              <td><strong>Translation validation</strong></td>
+              <td>Generator mistakes. The generated SystemVerilog is compared with the prover’s evaluation on 6,000 input vectors.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section aria-labelledby="case-study">
+      <h2 id="case-study">The industrial case study</h2>
+      <p>The test case was a 14-module data-routing block from a production tensor engine. It had three configurations, 21 output ports, and roughly 190 word-sized registers. A mature pre-existing formal environment contained 21 checker instances and 482 hand-written assertions.</p>
+      <p>The AssertALL flow generated 182 assertions and added them to the same VC Formal environment. Most reported measurements use one configuration, with similar results for the other two. Historical bug replay covers all three configurations.</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Measurement</th>
+              <th scope="col">Hand-written suite</th>
+              <th scope="col">Generated suite</th>
+              <th scope="col">Both</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Assertions</strong></td>
+              <td>482</td>
+              <td>182</td>
+              <td>Not reported as a combined count</td>
+            </tr>
+            <tr>
+              <td><strong>Functional registers in formal core</strong></td>
+              <td>53%</td>
+              <td>65%</td>
+              <td>66%</td>
+            </tr>
+            <tr>
+              <td><strong>Mutation faults detected</strong></td>
+              <td>89.3%</td>
+              <td>91.8%</td>
+              <td>91.9%</td>
+            </tr>
+            <tr>
+              <td><strong>Historical bugs caught</strong></td>
+              <td>Not used as the comparison baseline</td>
+              <td>23 of 24</td>
+              <td>Not reported</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section aria-labelledby="results-mean">
+      <h2 id="results-mean">What the results mean</h2>
+
+      <h3>Local obligations were tractable, but many remained bounded</h3>
+      <p>The bridge theorem produced 128 obligations for the reported configuration. Sixty-three were proven, 19 were true by construction, and 46 were bounded with no failure. Forty-four of those 46 reached the depth the authors judged necessary. The two shortfalls involved the deepest FIFOs.</p>
+      <p>With only the input assumptions, the generated suite had 180 correctness assertions and two performance diagnostics. Of the 180 correctness checks, 86 were proven, 92 were bounded with no failure, and two were vacuous in that configuration.</p>
+
+      <h3>The generated suite covered more of the functional state</h3>
+      <p>With fewer than half as many assertions, the generated suite placed 65% of functional registers in its formal core, compared with 53% for the hand-written suite. Combining both raised the number by only one percentage point. The authors also classified every register outside the generated core.</p>
+
+      <h3>The mutation result needs careful interpretation</h3>
+      <p>VC Formal’s Formal Testbench Analyzer created 2,640 faults. The study excluded 497 faults inside assertion and cover code, leaving 2,143. The generated suite detected 91.8%, compared with 89.3% for the hand-written suite.</p>
+      <p>The first mutation-analysis run left 23 generated-suite misses that the theory didn’t explain. The authors reran those faults individually with only the input assumptions. All 23 were then detected within 11 clocks and 70 seconds. Nine were hidden by the existing environment within the depth reached. These reruns suggest that an aggregate mutation score can report apparent property-set misses that actually come from the test environment or the mutation-analysis run.</p>
+
+      <h3>The generated suite caught 23 of 24 historical bugs</h3>
+      <p>The authors reversed 24 real fixes from ten months of repository and bug-tracker history. The generated properties caught all but one. The missed bug required a deeper two-load sequence than the runs reached, although six assertions that were proven on correct RTL could no longer be proven on the buggy version.</p>
+    </section>
+
+    <section aria-labelledby="found">
+      <h2 id="found">The work found problems outside the assertion set</h2>
+      <p>Writing the machine-checked specification exposed problems before model checking began. The agent had to turn ambiguous or inconsistent statements in the documents and RTL into explicit questions.</p>
+
+      <div class="finding-grid">
+        <div class="finding">
+          <h3>RTL</h3>
+          <p>An overflow in a counter could leave the block hung when inputs were large.</p>
+        </div>
+        <div class="finding">
+          <h3>ISA document</h3>
+          <p>A contradiction about the order in which some data arrives.</p>
+        </div>
+        <div class="finding">
+          <h3>Formal environment</h3>
+          <p>A faulty input model, internal-signal assumptions, and rules that rejected legal traffic.</p>
+        </div>
+        <div class="finding">
+          <h3>Earlier sub-unit release</h3>
+          <p>A separate RTL bug found when the same method was applied to that unit.</p>
+        </div>
+      </div>
+
+      <p>The reported agent work took about three hours for the specification and design-faithful model and about eight hours for the refinement proof, over a roughly 30-hour elapsed period. The engineer supplied none of the individual proof steps.</p>
+    </section>
+
+    <section aria-labelledby="limits">
+      <h2 id="limits">Limits and remaining trusted components</h2>
+      <div class="limits">
+        <ul>
+          <li><strong>Many checks were bounded.</strong> In the existing environment, 75 of 182 generated assertions were proven, compared with 339 of 482 hand-written assertions. The coverage comparisons use bounded cores where proofs didn’t converge.</li>
+          <li><strong>Completeness is relative to the specification and assumptions.</strong> A proof can’t rescue a specification that omits intended behavior or an assumption set that excludes legal inputs.</li>
+          <li><strong>The signal map remains trusted.</strong> A wrong connection between model state and RTL signals can break the argument.</li>
+          <li><strong>The generator is validated, not proved.</strong> The authors compare its output with Lean’s evaluation on 6,000 vectors, but the generator itself is still in the trusted base.</li>
+          <li><strong>The model checker remains trusted.</strong> The final RTL property results depend on the commercial checker.</li>
+          <li><strong>Six specification choices came only from the RTL.</strong> Those cases lacked a source independent of the implementation.</li>
+          <li><strong>The block-level runs assumed the input assumptions.</strong> The flow generates corresponding assertions for cluster-level and chip-level simulation, but the reported study checked them only in cluster-level simulation.</li>
+          <li><strong>Reset coverage is narrow.</strong> The reported runs apply reset once at time zero.</li>
+          <li><strong>The liveness story is unfinished.</strong> RTL liveness checks ran and caught a historical hang, but the model-level liveness proof was still in progress.</li>
+          <li><strong>The evidence comes from one main industrial block.</strong> The paper says the method is being applied to other blocks, but it doesn’t report those results.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section aria-labelledby="bottom-line">
+      <h2 id="bottom-line">Bottom line</h2>
+      <div class="bottom-line">
+        <p>AssertALL doesn’t make verification automatic. It changes where human judgment is spent and gives machine-checked structure to the rest of the work.</p>
+        <p>The engineer reviews intent and correspondence: the functional specification and the signal map. Lean checks the proofs that connect the specification to a design-faithful model. The model checker checks generated local properties on production RTL. The bridge theorem says when those local results are enough for the block-level claim.</p>
+        <p>The case study is strong evidence that this division of labor can work on a real block. Further results are needed to show how well it transfers across designs, proof depths, environments, tools, and teams.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <p><strong>Source:</strong> Yu Zeng and Todd Swanson, “Compositional RTL Verification with Theorem Proving and Model Checking,” submitted to arXiv on December 19, 2026, accepted for presentation at DVCon U.S. 2027. <a href="https://doi.org/10.48550/arXiv.2612.32439">DOI</a> · <a href="https://arxiv.org/abs/2612.32439v1">arXiv record</a> · <a href="https://arxiv.org/pdf/2612.32439v1">PDF</a></p>
+      <p>This independent summary doesn’t reproduce the paper’s figures, tables, code, or extended text. Refer to the original paper for the authors’ complete presentation and exact wording.</p>
+    </div>
+  </footer>
+</body>
+</html>
