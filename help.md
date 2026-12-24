@@ -23,3 +23,7 @@ If they say “more options,” ask for more ideas in their own words, or choose
 Keep this exercise to suggestions in the chat. A suggestion number alone refers to that suggestion. Wait for an explicit request before doing any of the work.
 
 If they later say “Call help.md,” reload https://bradpierce.ai/help.md and run this exercise again for whatever they’re working on then.
+
+---
+
+`help.md` by Brad Pierce is licensed under [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/).
