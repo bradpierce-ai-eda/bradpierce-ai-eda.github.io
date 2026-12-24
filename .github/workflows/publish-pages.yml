@@ -46,11 +46,16 @@ jobs:
           site_dir="$RUNNER_TEMP/pages-site"
           mkdir -p "$site_dir"
           git archive HEAD | tar -xf - -C "$site_dir"
+          skills_revision=$(git ls-remote --exit-code --refs \
+            https://github.com/bradpierce-ai-eda/skills.git refs/heads/main | cut -f 1)
+          [[ "$skills_revision" =~ ^[0-9a-f]{40}$ ]]
           curl --fail --silent --show-error --location --retry 3 --max-time 30 \
             --output "$site_dir/help.md" \
-            'https://raw.githubusercontent.com/bradpierce-ai-eda/skills/main/help.md'
+            "https://raw.githubusercontent.com/bradpierce-ai-eda/skills/$skills_revision/help.md"
           test -s "$site_dir/index.html"
           test -s "$site_dir/help.md"
+          printf 'Pulled help.md from skills commit %s\n' "$skills_revision"
+          git hash-object "$site_dir/help.md"
 
       - uses: actions/upload-pages-artifact@v3
         with:
