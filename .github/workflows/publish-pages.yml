@@ -1,0 +1,72 @@
+name: Publish website
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '23 13 * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: bradpierce-ai-pages
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: read
+    outputs:
+      publishing_source: ${{ steps.pages.outputs.source }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Check Pages publishing mode
+        id: pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          source=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq '.build_type')
+          case "$source" in
+            legacy|workflow) printf 'source=%s\n' "$source" >> "$GITHUB_OUTPUT" ;;
+            *) printf 'Unexpected Pages publishing mode: %s\n' "$source" >&2; exit 1 ;;
+          esac
+
+      - name: Assemble the static site and pull help.md
+        run: |
+          site_dir="$RUNNER_TEMP/pages-site"
+          mkdir -p "$site_dir"
+          git archive HEAD | tar -xf - -C "$site_dir"
+          curl --fail --silent --show-error --location --retry 3 --max-time 30 \
+            --output "$site_dir/help.md" \
+            'https://raw.githubusercontent.com/bradpierce-ai-eda/skills/main/help.md'
+          test -s "$site_dir/index.html"
+          test -s "$site_dir/help.md"
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: ${{ runner.temp }}/pages-site
+
+  deploy:
+    if: needs.build.outputs.publishing_source == 'workflow'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
