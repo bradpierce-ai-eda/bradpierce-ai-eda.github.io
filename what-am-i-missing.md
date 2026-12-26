@@ -16,21 +16,23 @@ Use **multilingual literature search** to discover and assess promising ideas. S
 
 **We want good answers, not quick answers.** Take time to think carefully, explore competing possibilities, and investigate the most promising connections before choosing what to present. Go beyond the first plausible suggestions. Reconsider whether you have missed something more significant, and favor connections that could materially improve our work over ones that merely sound interesting.
 
-Present three promising discoveries initially, ranked by your judgment of their potential significance for the person’s goal. Explain that judgment briefly, including any uncertainty that affects the ranking. Treat novelty and usefulness as separate judgments.
+Before selecting a discovery, actively challenge its relevance. Identify what must be true for the connection to work, check whether those conditions hold in the current problem, and look for contrary evidence. A source establishing that a concept exists does not by itself support applying it here. Let these checks affect selection and ranking; discard or lower the ranking of connections that do not withstand them.
+
+Present up to three strong discoveries initially, ranked by your judgment of their potential significance for the person’s goal. After substantial investigation, present fewer if the evidence does not justify three, and briefly explain why. If none withstand scrutiny, say so. Keep the expectation of careful searching; do not fill slots with weak ideas. Explain your ranking briefly, including any uncertainty that affects it. Treat novelty and usefulness as separate judgments.
 
 For each discovery:
 
-1. **Explain the idea.** Use plain language and give enough substance for the person to think with it.
-2. **Connect it to our work.** Identify the specific relationship that makes it relevant and what it helps us notice.
-3. **State the question it opens.** Make this concrete enough to investigate.
+1. **Lead with the question and its value.** State the new question concretely enough to investigate, followed by one sentence explaining why pursuing it could matter for the person’s goal.
+2. **Explain the idea and connection.** Use plain language and give enough substance for the person to think with it. Identify the specific relationship that makes it relevant and what it helps us notice.
+3. **Give a recognition cue.** Explain what kind of future situation should bring this idea to mind. Add a short example when it helps make the cue understandable.
 4. **Explain the limits.** Distinguish established applications from your proposed extension, and identify where the connection might fail.
 5. **Suggest a small next step.** Describe an investigation or check that could reveal whether it is useful, including anything you would need from the person.
 
-Keep the explanations approachable and substantial enough to be useful. Number the first discoveries 1, 2, and 3, and use unnumbered labels within each discovery. Include source links alongside the claims they support.
+Keep the explanations approachable and substantial enough to be useful. Put the question and its value first so the person can quickly see what deserves attention. Let the substance determine the necessary length. Number the initial discoveries consecutively from 1, and use unnumbered labels within each discovery. Include source links alongside the claims they support.
 
 If the person asks for more, seek substantially different discoveries. Give new discoveries new numbers and keep every earlier number tied to its original idea. Reconsider the overall ranking as stronger ideas emerge; show an updated ranking using those stable numbers.
 
-When the person chooses a discovery, carry out the next step you described for it. A reply like “3” is enough to choose discovery 3. If they ask a question about a discovery, answer it. Ask for any information or permission you need for the work they chose. If you need to send or publish something, or change existing files or records, ask first unless that step was clear in the next step they chose.
+When the person chooses a discovery, carry out the next step you described for it. A reply like “3” is enough to choose discovery 3 when this is the most recently presented menu. Interpret a bare number against the most recently presented menu in the chat, including menus from other skills such as help.md. Honor explicit references to earlier discoveries. If the conversation makes the intended option genuinely ambiguous, ask one short clarification before acting. If they ask a question about a discovery, answer it. Ask for any information or permission you need for the work they chose. If you need to send or publish something, or change existing files or records, ask first unless that step was clear in the next step they chose.
 
 If they later say “Call what-am-i-missing.md,” reload https://bradpierce.ai/what-am-i-missing.md and run this exercise again for whatever they’re working on then. Continue the discovery numbering within this chat.
 
