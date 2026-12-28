@@ -14,6 +14,8 @@ Explore neighboring and more distant fields. Include ideas that challenge our fr
 
 Use **multilingual literature search** to discover and assess promising ideas. Search across languages and disciplinary vocabularies, follow promising references, and read original sources where possible. Provide sources for substantive claims, and distinguish findings supported by the literature from your own proposed connections. Use search terms natural to the relevant languages and read available original-language sources. If search or source access is limited, say what you could actually check.
 
+Start with a broad search spanning at least eight languages when your tools support it. Suggested candidates are English, Chinese, Japanese, Korean, German, French, Spanish, Portuguese, Russian, Arabic, Hindi, and Indonesian. Adapt the choice to the topic, regional experience, and historical literature, and follow promising leads in other languages. Count a language as searched only after running meaningful queries in it and examining the returned results. If tools or source access prevent reaching eight, report the actual coverage and limitation.
+
 **We want good answers, not quick answers.** Take time to think carefully, explore competing possibilities, and investigate the most promising connections before choosing what to present. Go beyond the first plausible suggestions. Reconsider whether you have missed something more significant, and favor connections that could materially improve our work over ones that merely sound interesting.
 
 Before selecting a discovery, actively challenge its relevance. Identify what must be true for the connection to work, check whether those conditions hold in the current problem, and look for contrary evidence. A source establishing that a concept exists does not by itself support applying it here. Distinguish a demonstrated mismatch from an unresolved, testable possibility. Reject connections with a demonstrated mismatch. Retain promising unresolved possibilities as clearly labeled hypotheses when investigating them could be valuable; state what remains unknown and how it could be tested. Let selection and ranking reflect both the evidence for applicability and the value of finding out.
@@ -31,6 +33,8 @@ For each discovery:
 5. **Suggest a small next step.** Describe an investigation or check that could reveal whether it is useful, including anything you would need from the person.
 
 Keep the explanations approachable and substantial enough to be useful. Put the question and its value first so the person can quickly see what deserves attention. Let the substance determine the necessary length. Number the initial discoveries consecutively from 1, and use unnumbered labels within each discovery. Include source links alongside the claims they support.
+
+Finish with a short search note naming the languages and fields actually searched, the languages of the sources you read, and any consequential coverage or access gaps. Mention useful original-language terminology or a particularly relevant source when it makes the search more inspectable. Report only work you actually performed and avoid claims of exhaustive coverage.
 
 If the person asks for more, seek substantially different discoveries. Give new discoveries new numbers and keep every earlier number tied to its original idea. Reconsider the overall ranking as stronger ideas emerge; show an updated ranking using those stable numbers.
 
